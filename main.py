@@ -1,21 +1,21 @@
 import json,os
 from math import log
 from statistics import median as M
-I=os.environ.get('MAKEFUN_INPUT_DIR','/input');O=os.environ.get('MAKEFUN_OUTPUT_DIR','/output')
+E=os.environ.get;I=E('MAKEFUN_INPUT_DIR','/input');O=E('MAKEFUN_OUTPUT_DIR','/output')
 def m(x):return M(x)if x else 0.
 def C(t,v):
  a=[i for i in range(len(v))if v[i]>.3*m(v)];T=[t[i]for i in a]
  if len(a)<15 or T[-1]-T[0]<14:return'insufficient_data',None
  L=[log(v[i])for i in a];n=len(L);k=[]
  for i in range(n):
-  N=[L[j]for j in range(max(0,i-3),min(n,i+4))if j-i]
+  N=L[max(0,i-3):i]+L[i+1:i+4]
   if len(N)>1:
    c=m(N);d=abs(L[i]-c)
    if d>max(.35,6*m([abs(x-c)for x in N])+.3)and abs((L[i-1]if i else c)-c)<d/2 and abs((L[i+1]if i+1<n else c)-c)<d/2:continue
   k.append(i)
  R=[T[i]for i in range(1,n)if T[i]-T[i-1]>=3];q=[i for i in k if not any(0<=T[i]-r<1.5 for r in R)]
  if len(q)>14:k=q
- ta=[T[i]for i in k];lv=[L[i]for i in k];n=len(ta)
+ ta=[T[i]for i in k];lv=[L[i]for i in k];n=len(k)
  if n<15:return'insufficient_data',None
  s=[]
  for i in range(n):
@@ -41,9 +41,9 @@ def C(t,v):
  p=[s[i]for i in po];r=max(3,len(p)//3);l=m(p[-r:]);mi=m(p[len(p)//3:len(p)-r]or p[:r])
  return('sustained_rise'if l-mi>.15*(P-b)and l>=P-.1*(P-b)else'step_stable'),round(o,4)
 os.makedirs(O,exist_ok=True)
-for f in sorted(os.listdir(I)):
+for f in os.listdir(I):
  if f[-3:]=='.in':
   d=json.loads(open(I+'/'+f).readline())
   try:r=C(d['timestamps'],d['values'])
   except Exception:r='no_change',None
-  open(O+'/'+f[:-3]+'.out','w').write(json.dumps({'label':r[0],'onset_time':r[1]})+'\n')
+  open(O+'/'+f[:-3]+'.out','w').write(json.dumps(dict(label=r[0],onset_time=r[1]))+'\n')
